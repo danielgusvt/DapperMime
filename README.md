@@ -10,7 +10,7 @@ This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https
 
 - a **CMSIS-DAP v2** interface (vendor class, bulk endpoints, firmware version 2.1.2). On Windows 8.1 and later, Microsoft OS 2.0 descriptors bind WinUSB to it automatically, so no driver is needed. On Linux, the user needs access to the USB device (udev rule).
 - a **CMSIS-DAP v1** (HID) interface for older tools
-- a CDC interface
+- a CDC virtual COM port: a USB-to-UART bridge to the target (USART1 on PB6/PB7)
 
 Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined requests. The v2 interface uses 512-byte DAP packets: a request longer than the 64-byte full-speed bulk endpoint is sent as several USB packets, which cuts the number of USB round trips. This is not standard for a full-speed probe. Setting `DAP_PACKET_SIZE` to `64U` in `bsp/stm32f072disco/DAP_config.h` restores the standard size. The v1 HID interface always uses 64-byte reports.
 
@@ -24,9 +24,13 @@ Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined
 | TDI           | PC10    | P2-15  | JTAG only                                   |
 | nTRST         | PC12    | P2-13  | JTAG only, optional, open-drain, pull-up    |
 | TDO / SWO     | PA15    | P2-16  | JTAG TDO, or SWO (USART2_RX, DMA) in SWD mode |
+| UART TX       | PB6     | P2-8   | virtual COM port, connect to target RX      |
+| UART RX       | PB7     | P2-7   | virtual COM port, connect to target TX      |
 | GND           | GND     | P1/P2  |                                             |
 
 The green LED LD5 (PC9) lights while a debugger is connected. Pin locations are from UM1690 Table 8. All signals are 3.3 V.
+
+The virtual COM port follows the host's settings: 7 or 8 data bits, none/even/odd parity, and 1, 1.5 or 2 stop bits. It is tested in loopback from 9600 baud to 4 Mbaud, reaching about 230 KiB/s in each direction at the same time, or about 100 KiB/s while a JTAG session is busy. A target that sends continuously faster than that will overflow the 1 KiB receive buffer. Both directions use DMA, so SWO and the COM port can be used at the same time. The COM port uses USART1 on PB6/PB7 rather than PA9/PA10, because PA9/PA10 can be wired to the ST-LINK's UART through solder bridges SB11/SB12.
 
 SWO is UART/NRZ only (Manchester is not supported), up to 6 Mbaud, buffered in a 4 KiB trace buffer and read through the `DAP_SWO_Data` command. SWO streaming over a dedicated bulk endpoint is not implemented, because CMSIS-DAP's streaming code requires an RTOS.
 
