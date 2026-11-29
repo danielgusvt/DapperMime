@@ -6,7 +6,23 @@ Whereas the original code used ST's STM32 USB drivers, this new iteration uses [
 
 ## Target board
 
-This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) (STM32F072RBT6) and can be used as a CMSIS-DAP v1 (HID) SWD debugger. SWCLK, SWDIO and nRESET are on PC6, PC7 and PC8 respectively; these pins also drive LEDs on the board.
+This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) (STM32F072RBT6). It enumerates as a CMSIS-DAP v1 (HID) debugger with SWD, JTAG and UART SWO, plus a CDC interface.
+
+### Pinout
+
+| Debug signal  | MCU pin | Header | Notes                                       |
+|---------------|---------|--------|---------------------------------------------|
+| SWCLK / TCK   | PC6     | P2-29  | also red LED LD3                            |
+| SWDIO / TMS   | PC7     | P2-28  | also blue LED LD6                           |
+| nRESET        | PC8     | P2-27  | open-drain, pull-up; also orange LED LD4    |
+| TDI           | PC10    | P2-15  | JTAG only                                   |
+| nTRST         | PC12    | P2-13  | JTAG only, optional, open-drain, pull-up    |
+| TDO / SWO     | PA15    | P2-16  | JTAG TDO, or SWO (USART2_RX, DMA) in SWD mode |
+| GND           | GND     | P1/P2  |                                             |
+
+The green LED LD5 (PC9) lights while a debugger is connected. Pin locations are from UM1690 Table 8. All signals are 3.3 V.
+
+SWO is UART/NRZ only (Manchester is not supported), up to 6 Mbaud, buffered in a 4 KiB trace buffer and read through the `DAP_SWO_Data` command. SWO streaming needs a CMSIS-DAP v2 bulk endpoint, which this HID-only firmware does not provide.
 
 ## Dependencies
 

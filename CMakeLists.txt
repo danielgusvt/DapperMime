@@ -40,6 +40,7 @@ target_sources(${PROJECT} PUBLIC
         ${DAP_DIR}/Source/SWO.c
         ${DAP_DIR}/Source/SW_DP.c
         ${CMAKE_CURRENT_SOURCE_DIR}/bsp/${BOARD}/cdc_uart.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/bsp/${BOARD}/swo_usart.c
         )
 
 target_include_directories(${PROJECT} PUBLIC
