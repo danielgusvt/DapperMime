@@ -41,6 +41,7 @@ target_sources(${PROJECT} PUBLIC
         ${DAP_DIR}/Source/SW_DP.c
         ${CMAKE_CURRENT_SOURCE_DIR}/bsp/${BOARD}/cdc_uart.c
         ${CMAKE_CURRENT_SOURCE_DIR}/bsp/${BOARD}/swo_usart.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/bsp/${BOARD}/jtag_fast.c
         )
 
 target_include_directories(${PROJECT} PUBLIC
@@ -58,5 +59,9 @@ set_source_files_properties(
         ${DAP_DIR}/Source/SWO.c
         ${DAP_DIR}/Source/SW_DP.c
         PROPERTIES COMPILE_OPTIONS "-w")
+
+# JTAG_Sequence() is replaced by the faster version in bsp/<board>/jtag_fast.c, which falls back
+# to the reference implementation (renamed to JTAG_Sequence_Ref) for slow clocks
+set_property(SOURCE ${DAP_DIR}/Source/JTAG_DP.c APPEND PROPERTY COMPILE_DEFINITIONS JTAG_Sequence=JTAG_Sequence_Ref)
 
 family_configure_device_example(${PROJECT} noos)

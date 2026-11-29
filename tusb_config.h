@@ -96,7 +96,9 @@
 
 // CMSIS-DAP v2 bulk interface: unbuffered (one DAP request per USB packet) and the
 // OUT endpoint is only re-armed by the application when a request slot is free
-#define CFG_TUD_VENDOR_EPSIZE         64
+#define CFG_TUD_VENDOR_EPSIZE         64   // bulk endpoint wMaxPacketSize
+#define CFG_TUD_VENDOR_RX_EPSIZE      64   // receive one USB packet at a time, requests are assembled in main.c
+#define CFG_TUD_VENDOR_TX_EPSIZE      512  // must be >= DAP_PACKET_SIZE, responses are sent as one multi-packet transfer
 #define CFG_TUD_VENDOR_RX_BUFSIZE     0
 #define CFG_TUD_VENDOR_TX_BUFSIZE     0
 #define CFG_TUD_VENDOR_RX_MANUAL_XFER 1

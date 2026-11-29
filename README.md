@@ -12,7 +12,7 @@ This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https
 - a **CMSIS-DAP v1** (HID) interface for older tools
 - a CDC interface
 
-Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined 64-byte requests.
+Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined requests. The v2 interface uses 512-byte DAP packets: a request longer than the 64-byte full-speed bulk endpoint is sent as several USB packets, which cuts the number of USB round trips. This is not standard for a full-speed probe. Setting `DAP_PACKET_SIZE` to `64U` in `bsp/stm32f072disco/DAP_config.h` restores the standard size. The v1 HID interface always uses 64-byte reports.
 
 ### Pinout
 
@@ -29,6 +29,42 @@ Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined
 The green LED LD5 (PC9) lights while a debugger is connected. Pin locations are from UM1690 Table 8. All signals are 3.3 V.
 
 SWO is UART/NRZ only (Manchester is not supported), up to 6 Mbaud, buffered in a 4 KiB trace buffer and read through the `DAP_SWO_Data` command. SWO streaming over a dedicated bulk endpoint is not implemented, because CMSIS-DAP's streaming code requires an RTOS.
+
+### Performance
+
+Requested clock rates of about 4.8 MHz and up use a faster JTAG sequence routine that runs from RAM (`bsp/stm32f072disco/jtag_fast.c`), giving an actual TCK of about 2.4 MHz. Lower rates use ARM's reference implementation with exact timing.
+
+Throughput is limited mainly by full-speed USB round trips, not by the JTAG clock. For example, reading ESP32 RAM over JTAG with OpenOCD runs at about 8 KB/s.
+
+### Debugging an ESP32 (JTAG) with ESP-IDF
+
+```
+openocd -f interface/cmsis-dap.cfg -c "transport select jtag" -c "adapter speed 5000" -f target/esp32.cfg
+```
+
+When GDB connects, OpenOCD for the ESP32 probes the flash banks by uploading and running a stub over JTAG. With this probe that takes about 15 seconds, longer than the `set remotetimeout 10` in the `build/gdbinit/connect` file that `idf.py` generates. GDB then retransmits its first packet and the session fails with errors like:
+
+```
+Remote replied unexpectedly to 'vMustReplyEmpty': vCont;c;C;s;S
+```
+
+The fix is to raise the timeout. `idf.py` regenerates `build/gdbinit/connect` on every build, so put your own gdbinit file in the project (e.g. `gdbinit-dapper`, adjusting the path):
+
+```
+source /path/to/project/build/gdbinit/symbols
+set remotetimeout 30
+target remote :3333
+monitor reset halt
+maintenance flush register-cache
+thbreak app_main
+continue
+```
+
+and start GDB with it:
+
+```
+idf.py gdb -x gdbinit-dapper
+```
 
 ## Dependencies
 

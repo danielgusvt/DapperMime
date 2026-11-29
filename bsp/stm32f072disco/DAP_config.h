@@ -83,7 +83,11 @@ This information includes:
 #define DAP_DEFAULT_SWJ_CLOCK   1000000U        ///< Default SWD/JTAG clock frequency in Hz.
 
 /// Maximum Package Size for Command and Response data.
-#define DAP_PACKET_SIZE         CFG_TUD_HID_EP_BUFSIZE ///< Specifies Packet Size in bytes.
+/// This is the CMSIS-DAP v2 (bulk) packet size. A request/response larger than the 64 byte
+/// full-speed bulk endpoint is split into several USB packets, which cuts the number of USB
+/// round trips (e.g. for JTAG sequences). The v1 HID interface always uses 64 byte reports and
+/// reports a packet size of 64 to the host. Set to 64U for the standard full-speed behavior.
+#define DAP_PACKET_SIZE         512U            ///< Specifies Packet Size in bytes.
 
 /// Maximum Package Buffers for Command and Response data (requests the host may pipeline).
 #define DAP_PACKET_COUNT        4U              ///< Specifies number of packets buffered.
