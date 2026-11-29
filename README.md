@@ -6,7 +6,13 @@ Whereas the original code used ST's STM32 USB drivers, this new iteration uses [
 
 ## Target board
 
-This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) (STM32F072RBT6). It enumerates as a CMSIS-DAP v1 (HID) debugger with SWD, JTAG and UART SWO, plus a CDC interface.
+This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) (STM32F072RBT6). It enumerates as a composite USB device with:
+
+- a **CMSIS-DAP v2** interface (vendor class, bulk endpoints, firmware version 2.1.2). On Windows 8.1 and later, Microsoft OS 2.0 descriptors bind WinUSB to it automatically, so no driver is needed. On Linux, the user needs access to the USB device (udev rule).
+- a **CMSIS-DAP v1** (HID) interface for older tools
+- a CDC interface
+
+Both DAP interfaces support SWD, JTAG and UART SWO, and buffer up to 4 pipelined 64-byte requests.
 
 ### Pinout
 
@@ -22,7 +28,7 @@ This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https
 
 The green LED LD5 (PC9) lights while a debugger is connected. Pin locations are from UM1690 Table 8. All signals are 3.3 V.
 
-SWO is UART/NRZ only (Manchester is not supported), up to 6 Mbaud, buffered in a 4 KiB trace buffer and read through the `DAP_SWO_Data` command. SWO streaming needs a CMSIS-DAP v2 bulk endpoint, which this HID-only firmware does not provide.
+SWO is UART/NRZ only (Manchester is not supported), up to 6 Mbaud, buffered in a 4 KiB trace buffer and read through the `DAP_SWO_Data` command. SWO streaming over a dedicated bulk endpoint is not implemented, because CMSIS-DAP's streaming code requires an RTOS.
 
 ## Dependencies
 

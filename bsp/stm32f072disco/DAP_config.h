@@ -60,11 +60,6 @@ This information includes:
 
 #include <stm32f0xx_hal.h>
 
-/// The USB transport is HID, i.e. CMSIS-DAP v1 protocol.
-#ifndef DAP_FW_V1
-#define DAP_FW_V1
-#endif
-
 /// Processor Clock of the Cortex-M MCU used in the Debug Unit.
 /// This value is used to calculate the SWD/JTAG clock speed.
 #define CPU_CLOCK               48000000U       ///< Specifies the CPU Clock in Hz.
@@ -90,8 +85,8 @@ This information includes:
 /// Maximum Package Size for Command and Response data.
 #define DAP_PACKET_SIZE         CFG_TUD_HID_EP_BUFSIZE ///< Specifies Packet Size in bytes.
 
-/// Maximum Package Buffers for Command and Response data.
-#define DAP_PACKET_COUNT        1U              ///< Specifies number of packets buffered.
+/// Maximum Package Buffers for Command and Response data (requests the host may pipeline).
+#define DAP_PACKET_COUNT        4U              ///< Specifies number of packets buffered.
 
 /// Indicate that UART Serial Wire Output (SWO) trace is available.
 #define SWO_UART                1               ///< SWO UART:  1 = available, 0 = not available.
@@ -108,7 +103,7 @@ This information includes:
 /// SWO Trace Buffer Size.
 #define SWO_BUFFER_SIZE         4096U           ///< SWO Trace Buffer Size in bytes (must be 2^n).
 
-/// SWO Streaming Trace (needs a CMSIS-DAP v2 bulk endpoint, not available with HID).
+/// SWO Streaming Trace (needs a third bulk endpoint and the RTOS based streaming code in SWO.c).
 #define SWO_STREAM              0               ///< SWO Streaming Trace: 1 = available, 0 = not available.
 
 /// Clock frequency of the Test Domain Timer (Cortex-M0 has no DWT cycle counter).

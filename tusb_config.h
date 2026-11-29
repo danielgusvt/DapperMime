@@ -90,10 +90,16 @@
 #define CFG_TUD_MSC               0
 #define CFG_TUD_HID               1
 #define CFG_TUD_MIDI              0
-#define CFG_TUD_VENDOR            0
+#define CFG_TUD_VENDOR            1
 
 #define CFG_TUD_HID_EP_BUFSIZE    64
 
+// CMSIS-DAP v2 bulk interface: unbuffered (one DAP request per USB packet) and the
+// OUT endpoint is only re-armed by the application when a request slot is free
+#define CFG_TUD_VENDOR_EPSIZE         64
+#define CFG_TUD_VENDOR_RX_BUFSIZE     0
+#define CFG_TUD_VENDOR_TX_BUFSIZE     0
+#define CFG_TUD_VENDOR_RX_MANUAL_XFER 1
 
 // CDC FIFO size of TX and RX
 #define CFG_TUD_CDC_RX_BUFSIZE   (TUD_OPT_HIGH_SPEED ? 512 : 64)
