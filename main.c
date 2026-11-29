@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "bsp/board.h"
+#include "bsp/board_api.h"
 #include "tusb.h"
 
 #include "DAP_config.h" /* ARM code *assumes* this is included prior to DAP.h */
@@ -42,7 +42,13 @@ int main(void)
   cdc_uart_init();
   DAP_Setup();
 
-  tusb_init();
+  tusb_rhport_init_t dev_init = {
+    .role = TUSB_ROLE_DEVICE,
+    .speed = TUSB_SPEED_AUTO
+  };
+  tusb_init(BOARD_TUD_RHPORT, &dev_init);
+
+  board_init_after_tusb();
 
   while (1)
   {
@@ -80,6 +86,7 @@ void tud_hid_set_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t rep
   (void) itf;
   (void) report_id;
   (void) report_type;
+  (void) bufsize;
 
   DAP_ProcessCommand(RxDataBuffer, TxDataBuffer);
 

@@ -4,37 +4,43 @@ This unearths the name of a weekend project that I did in 2014.  Both then and n
 
 Whereas the original code used ST's STM32 USB drivers, this new iteration uses [TinyUSB](https://github.com/hathach/tinyusb), an open source cross-platform USB stack for embedded systems.
 
-## Variants
+## Target board
 
-Most [TinyUSB supported MCUs](https://github.com/hathach/tinyusb/blob/master/docs/boards.md) can run this code; a subdirectory under bsp needs to be added for the "BOARD" name with a DAP_config.h to control the SWD/JTAG GPIOs and a unique.h to provide unique serial number (if any) and prefix to the USB product name.
+This fork targets only the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) (STM32F072RBT6) and can be used as a CMSIS-DAP v1 (HID) SWD debugger. SWCLK, SWDIO and nRESET are on PC6, PC7 and PC8 respectively; these pins also drive LEDs on the board.
 
-Already added BOARD variants include:
+## Dependencies
 
-For BOARD=raspberry_pi_pico, this project results in a standards-based CMSIS-DAP alternative to the approaches suggested in Chapter 5 and Appendix A of [Getting Started with Raspberry Pi Pico](https://datasheets.raspberrypi.org/pico/getting-started-with-pico.pdf).  This uses two RP2040 boards (see [wiring loom shown in Figure 34](https://user-images.githubusercontent.com/12226419/134785445-5f651d5a-eda9-4e94-8860-d2ef619dc27a.png) of Appendix A) where one RP2040 is the debugger and the other RP2040 is being debugged.  The instructions in Chapter 5 apply, except no Raspberry Pi is needed.
+All dependencies are git submodules of this repository:
 
-Alternatively, a special one RP2040 “Raspberry Pi Pico” variant is [available here](https://github.com/majbthrd/pico-debug).
+| Path                       | Project                                                                 | Version |
+|----------------------------|-------------------------------------------------------------------------|---------|
+| `tinyusb`                  | [TinyUSB](https://github.com/hathach/tinyusb)                           | 0.21.0  |
+| `lib/CMSIS-DAP`            | [ARM CMSIS-DAP](https://github.com/ARM-software/CMSIS-DAP)              | 2.1.2   |
+| `lib/CMSIS_6`              | [ARM CMSIS 6](https://github.com/ARM-software/CMSIS_6) (Core + Driver headers) | 6.4.0 |
+| `lib/stm32f0xx_hal_driver` | [STM32F0 HAL](https://github.com/STMicroelectronics/stm32f0xx_hal_driver) | 1.7.9 |
+| `lib/cmsis_device_f0`      | [STM32F0 CMSIS device](https://github.com/STMicroelectronics/cmsis_device_f0) | 2.3.8 |
 
-For BOARD=stm32f072disco, the inexpensive [32F072BDISCOVERY evaluation board](https://www.st.com/en/evaluation-tools/32f072bdiscovery.html) can be used as a CMSIS-DAP SWD debugger.
+The build uses these copies of the HAL, the device headers and CMSIS Core instead of the ones TinyUSB's `tools/get_deps.py` would download, so running `get_deps.py` is not required.
 
 ## Building
 
-Unless you have a burning desire to build this from scratch, consider just downloading pre-build images [from the selection here](https://github.com/majbthrd/DapperMime/releases).
-
-If, however, you are determined to build from scratch (for example, if you are planning to port Dapper Mime to an additional MCU), after initially downloading this project's code, issue the following command to download TinyUSB and CMSIS_5 code (as well as all submodules):
+Requirements: `arm-none-eabi-gcc`, CMake >= 3.20 and Ninja.
 
 ```
-git submodule update --init --recursive
+git submodule update --init
+make            # or: cmake -S . -B _build -G Ninja && cmake --build _build
+make flash      # flash via ST-LINK (STM32_Programmer_CLI)
 ```
 
-Follow the TinyUSB build instructions [available here](https://github.com/hathach/tinyusb/blob/master/docs/reference/getting_started.rst), but issue the make command in the base directory of Dapper Mime.
-
-Note that each TinyUSB board name being targeted needs a corresponding subdirectory under the Dapper Mime ./bsp/ subdirectory and a customized version of DAP_config.h for the target.
+The firmware is written to `_build/stm32f072disco-DapperMime.{elf,bin,hex}`.
 
 ## License
 
 TinyUSB is licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
-ARM's CMSIS_5 code is licensed under the [Apache 2.0 license](https://opensource.org/licenses/Apache-2.0).
+ARM's CMSIS-DAP and CMSIS_6 code is licensed under the [Apache 2.0 license](https://opensource.org/licenses/Apache-2.0).
+
+ST's STM32F0 HAL is licensed under the BSD-3-Clause license and ST's CMSIS device code under the Apache 2.0 license (see the LICENSE.md in each submodule).
 
 Source code files within this project are licensed under the [MIT license](https://opensource.org/licenses/MIT) unless otherwise stated.
 

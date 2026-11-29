@@ -47,9 +47,14 @@ This information includes:
 */
 
 #include "cmsis_compiler.h"
-#include "bsp/board.h"
+#include "bsp/board_api.h"
 
 #include <stm32f0xx_hal.h>
+
+/// The USB transport is HID, i.e. CMSIS-DAP v1 protocol.
+#ifndef DAP_FW_V1
+#define DAP_FW_V1
+#endif
 
 /// Processor Clock of the Cortex-M MCU used in the Debug Unit.
 /// This value is used to calculate the SWD/JTAG clock speed.
@@ -116,16 +121,14 @@ This information includes:
 /// Clock frequency of the Test Domain Timer. Timer value is returned with \ref TIMESTAMP_GET.
 #define TIMESTAMP_CLOCK         0U              ///< Timestamp clock in Hz (0 = timestamps not supported).
 
-/// Debug Unit is connected to fixed Target Device.
-/// The Debug Unit may be part of an evaluation board and always connected to a fixed
-/// known device.  In this case a Device Vendor and Device Name string is stored which
-/// may be used by the debugger or IDE to configure device parameters.
-#define TARGET_DEVICE_FIXED     0               ///< Target Device: 1 = known, 0 = unknown;
+/// Indicate that UART Communication Port is available.
+#define DAP_UART                0               ///< DAP UART:  1 = available, 0 = not available.
 
-#if TARGET_DEVICE_FIXED
-#define TARGET_DEVICE_VENDOR    "ARM"           ///< String indicating the Silicon Vendor
-#define TARGET_DEVICE_NAME      "Cortex-M4"     ///< String indicating the Target Device
-#endif
+/// Indicate that UART Communication via USB COM Port is available.
+#define DAP_UART_USB_COM_PORT   0               ///< USB COM Port:  1 = available, 0 = not available.
+
+/// Debug Unit is connected to fixed Target Device.
+#define TARGET_FIXED            0               ///< Target: 1 = known, 0 = unknown;
 
 #include "DAP.h"
 
@@ -152,6 +155,51 @@ __STATIC_INLINE uint8_t DAP_GetProductString (char *str) {
 \return String length.
 */
 __STATIC_INLINE uint8_t DAP_GetSerNumString (char *str) {
+  (void)str;
+  return (0U);
+}
+
+/** Get TargetDeviceVendor string.
+\param str Pointer to buffer to store the string.
+\return String length.
+*/
+__STATIC_INLINE uint8_t DAP_GetTargetDeviceVendorString (char *str) {
+  (void)str;
+  return (0U);
+}
+
+/** Get TargetDeviceName string.
+\param str Pointer to buffer to store the string.
+\return String length.
+*/
+__STATIC_INLINE uint8_t DAP_GetTargetDeviceNameString (char *str) {
+  (void)str;
+  return (0U);
+}
+
+/** Get TargetBoardVendor string.
+\param str Pointer to buffer to store the string.
+\return String length.
+*/
+__STATIC_INLINE uint8_t DAP_GetTargetBoardVendorString (char *str) {
+  (void)str;
+  return (0U);
+}
+
+/** Get TargetBoardName string.
+\param str Pointer to buffer to store the string.
+\return String length.
+*/
+__STATIC_INLINE uint8_t DAP_GetTargetBoardNameString (char *str) {
+  (void)str;
+  return (0U);
+}
+
+/** Get ProductFirmwareVersion string.
+\param str Pointer to buffer to store the string.
+\return String length.
+*/
+__STATIC_INLINE uint8_t DAP_GetProductFirmwareVersionString (char *str) {
   (void)str;
   return (0U);
 }
@@ -344,7 +392,7 @@ __STATIC_FORCEINLINE uint32_t PIN_TDI_IN  (void) {
 \param bit Output value for the TDI DAP hardware I/O pin.
 */
 __STATIC_FORCEINLINE void     PIN_TDI_OUT (uint32_t bit) {
-  ;
+  (void)bit;
 }
 
 

@@ -1,25 +1,21 @@
-include ./tinyusb/tools/top.mk
-include ./tinyusb/examples/make.mk
+# Thin wrapper around the CMake build (the only supported build system).
+#   make          - configure (first time) and build into _build/
+#   make flash    - flash with ST-LINK (STM32CubeProgrammer CLI)
+#   make clean    - remove _build/
 
-PICO_SDK_PATH = ../../pico-sdk
+BUILD_DIR ?= _build
+TARGET    := stm32f072disco-DapperMime
 
-INC += \
-	. \
-	./CMSIS_5/CMSIS/DAP/Firmware/Include \
-	./bsp/$(BOARD) \
-	./bsp/default \
-	$(TOP)/hw
+all: $(BUILD_DIR)/build.ninja
+	cmake --build $(BUILD_DIR)
 
-APP_SOURCE += $(wildcard ./*.c)
+$(BUILD_DIR)/build.ninja:
+	cmake -S . -B $(BUILD_DIR) -G Ninja
 
-SRC_C += $(addprefix $(CURRENT_PATH)/, $(APP_SOURCE))
+flash: all
+	cmake --build $(BUILD_DIR) --target $(TARGET)-stlink
 
-SRC_C += \
-	./CMSIS_5/CMSIS/DAP/Firmware/Source/DAP.c \
-	./CMSIS_5/CMSIS/DAP/Firmware/Source/JTAG_DP.c \
-	./CMSIS_5/CMSIS/DAP/Firmware/Source/DAP_vendor.c \
-	./CMSIS_5/CMSIS/DAP/Firmware/Source/SWO.c \
-	./CMSIS_5/CMSIS/DAP/Firmware/Source/SW_DP.c \
-	./bsp/$(BOARD)/cdc_uart.c
+clean:
+	rm -rf $(BUILD_DIR)
 
-include ./tinyusb/examples/rules.mk
+.PHONY: all flash clean
